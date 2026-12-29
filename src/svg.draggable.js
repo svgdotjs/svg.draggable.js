@@ -20,14 +20,19 @@ class DragHandler {
 
   // Enables or disabled drag based on input
   init(enabled) {
-    this.shouldRebind = false
+    this.enabled = enabled
+    this.bind(enabled)
+  }
+
+  // Binds or unbinds the start events
+  bind(enabled) {
+    // Never bind twice
+    this.el.off('mousedown.drag')
+    this.el.off('touchstart.drag')
 
     if (enabled) {
       this.el.on('mousedown.drag', this.startDrag)
       this.el.on('touchstart.drag', this.startDrag, { passive: false })
-    } else {
-      this.el.off('mousedown.drag')
-      this.el.off('touchstart.drag')
     }
   }
 
@@ -56,8 +61,7 @@ class DragHandler {
 
     // Make sure that start events are unbound so that one element
     // is only dragged by one input only
-    this.init(false)
-    this.shouldRebind = true
+    this.bind(false)
 
     this.box = this.el.bbox()
     this.lastClick = this.el.point(getCoordsFromEvent(ev))
@@ -127,8 +131,8 @@ class DragHandler {
     off(window, 'mouseup.drag')
     off(window, 'touchend.drag')
 
-    // A drag listener may already have called draggable() or draggable(false).
-    if (this.shouldRebind) this.init(true)
+    // Rebind initial Events unless dragging was disabled in the meantime
+    this.bind(this.enabled)
   }
 }
 
